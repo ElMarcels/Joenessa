@@ -24,7 +24,7 @@ Abre `http://127.0.0.1:8000/` para ver la agenda y `http://127.0.0.1:8000/gestio
 
 ## Configuración para despliegue
 
-Configura `DJANGO_SECRET_KEY` con un valor aleatorio privado, `DJANGO_DEBUG=False` y `DJANGO_ALLOWED_HOSTS` con los dominios reales antes de exponer la aplicación. No publiques la contraseña del owner ni guardes secretos en el repositorio. La configuración de ejemplo está en `.env.example`; la aplicación no carga ese archivo automáticamente.
+Configura `DJANGO_SECRET_KEY` con un valor aleatorio privado y `DJANGO_ALLOWED_HOSTS` con los dominios reales antes de exponer la aplicación. `DEBUG` permanece desactivado aunque `DJANGO_DEBUG` esté configurada. No publiques la contraseña del owner ni guardes secretos en el repositorio. La configuración de ejemplo está en `.env.example`; la aplicación no carga ese archivo automáticamente.
 
 ## Comprobaciones
 

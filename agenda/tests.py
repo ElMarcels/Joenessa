@@ -13,6 +13,28 @@ from .models import Publication
 
 
 class VercelSettingsTests(TestCase):
+    def test_debug_cannot_be_enabled_by_environment_variable(self):
+        environment = os.environ.copy()
+        for variable in ("VERCEL", "VERCEL_URL", "VERCEL_ENV"):
+            environment.pop(variable, None)
+        environment.update(
+            {
+                "DJANGO_SETTINGS_MODULE": "config.settings",
+                "DJANGO_DEBUG": "True",
+            }
+        )
+        output = subprocess.check_output(
+            [
+                sys.executable,
+                "-c",
+                "from django.conf import settings; print(settings.DEBUG)",
+            ],
+            env=environment,
+            text=True,
+        )
+
+        self.assertEqual(output.strip(), "False")
+
     def test_vercel_ignores_insecure_django_overrides(self):
         environment = os.environ.copy()
         environment.update(

@@ -5,14 +5,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "dev-only-change-this-secret-key")
-IS_VERCEL = os.getenv("VERCEL") == "1" or bool(
-    os.getenv("VERCEL_URL") or os.getenv("VERCEL_ENV")
-)
-DEBUG = not IS_VERCEL and os.getenv("DJANGO_DEBUG", "False").lower() in (
-    "true",
-    "1",
-    "yes",
-)
+DEBUG = False
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.getenv(
