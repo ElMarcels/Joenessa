@@ -1,0 +1,57 @@
+{% extends "agenda/base.html" %}
+{% block title %}Agenda Jove · Actividades y recursos del Valle de Arán{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow"><span class="eyebrow-dot"></span> FÒRUM DERA JOENESSA · VALL D'ARAN</p>
+    <h1>Lo que pasa.<br><em>Lo que nos mueve.</em></h1>
+    <p class="hero-intro">Actividades, oportunidades e ideas para jóvenes del Valle de Arán. Encuentra tu próximo plan o descubre algo nuevo.</p>
+    <a class="button button-light" href="#agenda">Explorar la agenda <span aria-hidden="true">↓</span></a>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="sun"></div><div class="mountain mountain-back"></div><div class="mountain mountain-front"></div>
+    <div class="hero-note"><span>Val d'Aran</span><strong>Un valle,<br>mil maneras<br>de participar.</strong></div>
+    <span class="hero-star">✳</span>
+  </div>
+</section>
+
+<section class="agenda-section" id="agenda">
+  <div class="section-heading">
+    <div><p class="eyebrow eyebrow-dark">HECHO PARA Y POR JÓVENES</p><h2>En el radar <span>↘</span></h2></div>
+    <p class="section-intro">Planes para salir, propuestas para crecer y recursos que te pueden venir bien.</p>
+  </div>
+  <form class="filters" method="get" action="{% url 'agenda:index' %}">
+    <label class="search-box"><span class="visually-hidden">Buscar publicaciones</span><span aria-hidden="true">⌕</span><input type="search" name="q" value="{{ search }}" placeholder="Busca actividades, temas o lugares"></label>
+    <label class="visually-hidden" for="kind-filter">Filtrar por tipo</label>
+    <select id="kind-filter" name="tipus" onchange="this.form.submit()">
+      <option value="">Todo</option>
+      {% for value, label in kinds %}<option value="{{ value }}" {% if selected_kind == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <button class="button button-dark" type="submit">Buscar <span aria-hidden="true">→</span></button>
+  </form>
+
+  {% if publications %}
+  <div class="card-grid">
+    {% for publication in publications %}
+    <article class="publication-card card-{{ publication.kind }}">
+      <div class="card-top"><span class="tag">{{ publication.get_kind_display }}</span><span class="card-arrow" aria-hidden="true">↗</span></div>
+      <h3><a href="{{ publication.get_absolute_url }}">{{ publication.title }}</a></h3>
+      <p class="card-summary">{{ publication.summary }}</p>
+      <div class="card-meta">
+        {% if publication.event_date %}<span>◷ {{ publication.event_date|date:"j M Y" }}{% if publication.start_time %} · {{ publication.start_time|time:"H:i" }}{% endif %}</span>{% endif %}
+        {% if publication.location %}<span>⌖ {{ publication.location }}</span>{% endif %}
+      </div>
+      <a class="text-link" href="{{ publication.get_absolute_url }}">Ver detalles <span aria-hidden="true">→</span></a>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state"><span class="empty-icon">✳</span><h3>De momento, sin novedades</h3><p>Pronto habrá actividades y propuestas por aquí. Vuelve a visitarnos.</p></div>
+  {% endif %}
+</section>
+
+<section class="invite">
+  <div><p class="eyebrow">TU IDEA TAMBIÉN CUENTA</p><h2>El valle lo hacemos<br><em>entre todos.</em></h2></div>
+  <p>¿Tienes una propuesta o buscas algo que todavía no está aquí? El Fòrum dera Joenessa es un espacio para poner ideas en marcha.</p>
+</section>
+{% endblock %}

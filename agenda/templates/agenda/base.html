@@ -1,0 +1,26 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123c35">
+  <title>{% block title %}Agenda Jove · Vall d'Aran{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'agenda/site.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{% url 'agenda:index' %}" aria-label="Agenda Jove, inicio">
+      <span class="brand-mark">J</span>
+      <span>Fòrum dera <strong>Joenessa</strong><small>VALL D'ARAN</small></span>
+    </a>
+    <a class="header-link" href="#agenda">Descubrir actividades <span aria-hidden="true">↘</span></a>
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="{% url 'agenda:index' %}"><span class="brand-mark">J</span><span>Fòrum dera <strong>Joenessa</strong><small>VALL D'ARAN</small></span></a>
+    <p>Un espaci entà trobar, proposar e compartir.</p>
+    <span>© Fòrum dera Joenessa</span>
+  </footer>
+</body>
+</html>

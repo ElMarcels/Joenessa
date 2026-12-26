@@ -1,0 +1,16 @@
+{% extends "agenda/base.html" %}
+{% block title %}{{ publication.title }} · Agenda Jove{% endblock %}
+{% block content %}
+<article class="detail-page">
+  <a class="back-link" href="{% url 'agenda:index' %}#agenda">← Volver a la agenda</a>
+  <p class="eyebrow eyebrow-dark">{{ publication.get_kind_display|upper }} · FÒRUM DERA JOENESSA</p>
+  <h1>{{ publication.title }}</h1>
+  <p class="detail-summary">{{ publication.summary }}</p>
+  <div class="detail-meta">
+    {% if publication.event_date %}<span>◷ {{ publication.event_date|date:"l, j \d\e F \d\e Y" }}{% if publication.start_time %} · {{ publication.start_time|time:"H:i" }}{% endif %}</span>{% endif %}
+    {% if publication.location %}<span>⌖ {{ publication.location }}</span>{% endif %}
+  </div>
+  <div class="detail-body">{{ publication.body|linebreaks }}</div>
+  {% if publication.external_url %}<a class="button button-dark" href="{{ publication.external_url }}" target="_blank" rel="noopener noreferrer">Más información <span aria-hidden="true">↗</span></a>{% endif %}
+</article>
+{% endblock %}
