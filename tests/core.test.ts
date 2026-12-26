@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { HttpError } from "../api/_lib/http.js";
+import { HttpError, publicErrorMessage } from "../api/_lib/http.js";
 import { hashPassword, verifyPassword } from "../api/_lib/password.js";
 import { parsePublication, parsePassword, parseRole, parseUsername, slugify } from "../api/_lib/validation.js";
 
@@ -41,6 +41,14 @@ test("valida nombres, roles y longitud mínima de contraseña", () => {
   assert.equal(parseRole("editor"), false);
   assert.throws(() => parseUsername("x"), HttpError);
   assert.throws(() => parsePassword("short"), HttpError);
+});
+
+test("explica fallos de configuración sin mostrar detalles internos", () => {
+  assert.match(publicErrorMessage(new Error("Falta configurar DATABASE_URL.")), /DATABASE_URL/);
+  assert.match(publicErrorMessage(new Error("OWNER_USERNAME debe tener entre 3 y 32 caracteres válidos.")), /OWNER_USERNAME/);
+  assert.match(publicErrorMessage(new Error("OWNER_PASSWORD debe tener al menos 12 caracteres.")), /OWNER_PASSWORD/);
+  assert.match(publicErrorMessage(new Error("SESSION_SECRET debe tener al menos 32 caracteres.")), /SESSION_SECRET/);
+  assert.doesNotMatch(publicErrorMessage(new Error("postgres://private-password@host/db")), /private-password/);
 });
 
 test("almacena contraseñas con hash y verifica credenciales", async () => {

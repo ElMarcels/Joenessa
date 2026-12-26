@@ -69,11 +69,22 @@ export function requireSameOrigin(request: ApiRequest): void {
   }
 }
 
+export function publicErrorMessage(error: unknown): string {
+  const details = error instanceof Error ? error.message : "";
+  const configurationErrors: Record<string, string> = {
+    "Falta configurar DATABASE_URL.": "Falta configurar DATABASE_URL en las variables de entorno de Vercel.",
+    "OWNER_USERNAME debe tener entre 3 y 32 caracteres válidos.": "Revisa OWNER_USERNAME en las variables de entorno de Vercel.",
+    "OWNER_PASSWORD debe tener al menos 12 caracteres.": "Falta configurar OWNER_PASSWORD en las variables de entorno de Vercel.",
+    "SESSION_SECRET debe tener al menos 32 caracteres.": "Falta configurar SESSION_SECRET en las variables de entorno de Vercel.",
+  };
+  return configurationErrors[details] ?? "No se pudo consultar la agenda. Comprueba la conexión a Neon y, si continúa, revisa los Runtime Logs de Vercel.";
+}
+
 export function handleError(response: ApiResponse, error: unknown): void {
   if (error instanceof HttpError) {
     response.status(error.statusCode).json({ error: error.message });
     return;
   }
   console.error("Error interno de la API", error);
-  response.status(500).json({ error: "Error interno. Inténtalo de nuevo más tarde." });
+  response.status(503).json({ error: publicErrorMessage(error) });
 }
