@@ -1,0 +1,11 @@
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/publicacio/:slug", "destination": "/" },
+    { "source": "/publicacio/:slug/", "destination": "/" },
+    { "source": "/gestio", "destination": "/admin.html" },
+    { "source": "/gestio/", "destination": "/admin.html" },
+    { "source": "/gestio/:path*", "destination": "/admin.html" }
+  ]
+}

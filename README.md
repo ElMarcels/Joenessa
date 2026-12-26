@@ -1,34 +1,45 @@
 # Fòrum dera Joenessa · Agenda Jove
 
-Primera versión de la agenda juvenil del Valle de Arán. La web muestra actividades, novedades, oportunidades y recursos publicados desde un panel privado.
+Agenda juvenil del Valle de Arán: actividades, novedades, oportunidades y recursos en una web pública, con gestión privada de publicaciones y usuarios. La aplicación está escrita en TypeScript, usa funciones de Vercel y guarda los datos en PostgreSQL de Neon.
 
 ## Requisitos
 
-- Python 3.12 o posterior
-- `pip`
+- Node.js 20 o posterior
+- Una base de datos PostgreSQL en Neon
+- Vercel CLI para ejecutar las funciones localmente (`npx vercel dev`)
 
-## Puesta en marcha local
+## Configuración local
+
+1. Crea una base de datos en Neon y copia su cadena de conexión.
+2. Copia `.env.example` a `.env.local` y configura `DATABASE_URL`, `OWNER_PASSWORD` y `SESSION_SECRET`. El propietario inicial usa `OWNER_USERNAME` (por defecto `joenessa-owner`). La contraseña debe tener al menos 12 caracteres y el secreto de sesión al menos 32. Para generar este último puedes ejecutar `node -e 'console.log(require("node:crypto").randomBytes(48).toString("base64url"))'`.
+3. Instala y ejecuta:
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python manage.py migrate
-export DJANGO_OWNER_USERNAME='joenessa-owner'
-export DJANGO_OWNER_PASSWORD='elige-una-contraseña-segura'
-python manage.py crear_owner
-python manage.py runserver
+npm install
+npm test
+npx vercel dev
 ```
 
-Abre `http://127.0.0.1:8000/` para ver la agenda y `http://127.0.0.1:8000/gestio/` para entrar en gestión. La orden `crear_owner` necesita `DJANGO_OWNER_PASSWORD`; crea un superusuario solo si todavía no existe y nunca reemplaza la contraseña de una cuenta existente. En el panel se pueden crear publicaciones, dejarlas como borrador, publicarlas y gestionar otros usuarios.
+La agenda estará en `http://localhost:3000/` y el panel en `http://localhost:3000/gestio/`. Al primer acceso a la base de datos se crean las tablas y el usuario propietario si aún no existe. El proceso no cambia la contraseña de un propietario ya creado.
 
-## Configuración para despliegue
+## Despliegue en Vercel
 
-Configura `DJANGO_SECRET_KEY` con un valor aleatorio privado y `DJANGO_ALLOWED_HOSTS` con los dominios reales antes de exponer la aplicación. `DEBUG` permanece desactivado aunque `DJANGO_DEBUG` esté configurada. No publiques la contraseña del owner ni guardes secretos en el repositorio. La configuración de ejemplo está en `.env.example`; la aplicación no carga ese archivo automáticamente.
+Importa el repositorio en Vercel y configura estas variables en **Production** y **Preview** según corresponda:
+
+- `DATABASE_URL`: cadena de conexión de Neon (usa la conexión pooled recomendada por Neon).
+- `OWNER_USERNAME`: nombre de la cuenta propietaria inicial; opcional, por defecto `joenessa-owner`.
+- `OWNER_PASSWORD`: contraseña privada de al menos 12 caracteres para crear el propietario inicial.
+- `SESSION_SECRET`: valor aleatorio privado de al menos 32 caracteres para firmar las sesiones.
+
+Vuelve a desplegar después de añadir o cambiar variables. La app crea el esquema automáticamente al recibir la primera petición. La base Neon debe mantenerse activa y accesible; los archivos del despliegue de Vercel no se usan como almacenamiento de datos.
+
+## Gestión
+
+En `/gestio/`, los administradores pueden crear cuentas de administrador o editor, activar/desactivar usuarios y restablecer sus contraseñas. Administradores y editores pueden crear, editar, publicar, dejar en borrador y borrar actividades, novedades, oportunidades y recursos. Las publicaciones no publicadas solo aparecen en gestión.
 
 ## Comprobaciones
 
 ```bash
-python manage.py check
-python manage.py test
+npm run build
+npm test
 ```

@@ -1,7 +1,9 @@
-.venv/
+node_modules/
+.vercel/
+.build/
+public/scripts/
 __pycache__/
 *.py[cod]
 db.sqlite3
 .env
-staticfiles/
-media/
+.env.local
