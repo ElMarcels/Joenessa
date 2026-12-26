@@ -1,4 +1,6 @@
 import os
+import subprocess
+import sys
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
@@ -8,6 +10,43 @@ from django.test import TestCase
 from django.urls import reverse
 
 from .models import Publication
+
+
+class VercelSettingsTests(TestCase):
+    def test_vercel_ignores_insecure_django_overrides(self):
+        environment = os.environ.copy()
+        environment.update(
+            {
+                "DJANGO_SETTINGS_MODULE": "config.settings",
+                "VERCEL": "1",
+                "VERCEL_URL": "joenessa-preview.vercel.app",
+                "VERCEL_PROJECT_PRODUCTION_URL": "joenessa.vercel.app",
+                "DJANGO_DEBUG": "True",
+                "DJANGO_ALLOWED_HOSTS": "wrong.example",
+            }
+        )
+        output = subprocess.check_output(
+            [
+                sys.executable,
+                "-c",
+                "from django.conf import settings; "
+                "print(settings.DEBUG); "
+                "print(','.join(settings.ALLOWED_HOSTS))",
+            ],
+            env=environment,
+            text=True,
+        )
+        debug, hosts = output.splitlines()
+
+        self.assertEqual(debug, "False")
+        self.assertEqual(
+            set(hosts.split(",")),
+            {
+                "wrong.example",
+                "joenessa-preview.vercel.app",
+                "joenessa.vercel.app",
+            },
+        )
 
 
 class PublicAgendaTests(TestCase):
